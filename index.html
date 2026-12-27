@@ -538,7 +538,7 @@
 
   var AXIS_KEY = KEY + "-axis";
   var axis = "nr";
-  try { var a = localStorage.getItem(AXIS_KEY); axis = a === "grind" || a === "dose" ? a : "nr"; } catch (e) {}
+  try { var a = localStorage.getItem(AXIS_KEY); axis = a === "grind" || a === "dose" || a === "mtime" ? a : "nr"; } catch (e) {}
 
   var KIND_KEY = KEY + "-kind";
   var kind = "all";
@@ -668,15 +668,16 @@
     var nr = numbers();
     var box = $("trend");
     var isGrind = axis !== "nr";
-    var gkey = axis === "dose" ? "dose" : "grind";
-    var axisName = axis === "dose" ? "Mahlmenge (g)" : "MG";
-    var tickUnit = axis === "dose" ? " g" : "";
+    var gkey = axis === "dose" ? "dose" : axis === "mtime" ? "mtime" : "grind";
+    var axisName = axis === "dose" ? "Mahlmenge (g)" : axis === "mtime" ? "Mahldauer (s)" : "MG";
+    var tickUnit = axis === "dose" ? " g" : axis === "mtime" ? " s" : "";
     function gv(s) { return num(s[gkey]); }
     var ctrl =
       '<div class="axis" role="group" aria-label="X-Achse wählen"><span class="label">X-Achse</span>' +
       '<button type="button" class="chip small" data-axis="nr" aria-pressed="' + (!isGrind) + '">Nr.</button>' +
       '<button type="button" class="chip small" data-axis="grind" aria-pressed="' + (axis === "grind") + '">MG</button>' +
       '<button type="button" class="chip small" data-axis="dose" aria-pressed="' + (axis === "dose") + '">g</button>' +
+      '<button type="button" class="chip small" data-axis="mtime" aria-pressed="' + (axis === "mtime") + '" title="Mahldauer in Sekunden">s</button>' +
       "</div>";
     var withTime = chrono().filter(function (s) { return s.time != null; });
     var hasSingle = withTime.some(function (s) { return kindOf(s) === "single"; });
@@ -790,7 +791,7 @@
     }
     var b = e.target.closest("button[data-axis]");
     if (!b) return;
-    var v = b.getAttribute("data-axis"); axis = v === "grind" || v === "dose" ? v : "nr";
+    var v = b.getAttribute("data-axis"); axis = v === "grind" || v === "dose" || v === "mtime" ? v : "nr";
     try { localStorage.setItem(AXIS_KEY, axis); } catch (err) {}
     renderTrend();
   });
